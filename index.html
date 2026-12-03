@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<title>HP-övning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm iOS-like study companion, same as CPACC-övning.
+   IDEA: a stack of soft cards on a grey table, one question at a time.
+   PICTURE: the live question card (with its text, table or chart above it).
+   COLOUR and TYPE: grey ground, white cards, one blue accent; green/red for verdicts with icons; Inter.
+   LAYOUT: header row, progress, card, feedback card, thumb-reach button pinned at the bottom. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f3f7,#0f1115);--card:light-dark(#ffffff,#1a1d23);--soft:light-dark(#f6f7fa,#22262e);
+--ink:light-dark(#15171c,#eef0f4);--ink2:light-dark(#3a3f4b,#c9ced8);--mute:light-dark(#5b6170,#9aa1ae);
+--line:light-dark(#dfe2ea,#2c313a);--acc:light-dark(#2453e0,#7d9bff);--acc2:light-dark(#9db3f5,#3d4f86);--accink:light-dark(#ffffff,#0f1115);
+--tag:light-dark(#e7eeff,#1f2a4a);--tagink:light-dark(#1d4ed8,#a9bcff);
+--ok:light-dark(#1b7f4f,#5fd39a);--okbg:light-dark(#e6f6ee,#14302a);--no:light-dark(#c0392b,#ff8a7e);--nobg:light-dark(#fdeceb,#3a1f1d);
+--sh:light-dark(0 8px 24px rgba(20,23,28,.06),none);--sh1:light-dark(0 1px 2px rgba(20,23,28,.08),none)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+html{scroll-padding-top:16px;scroll-padding-bottom:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.app{max-width:600px;min-height:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px;
+ padding:calc(16px + env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.view{display:flex;flex-direction:column;gap:16px;flex:1}
+h1,h2{margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:clamp(28px,7vw,34px);line-height:1.1;font-weight:700}
+h2{font-size:17px;font-weight:700}
+p{margin:0}
+.lede{color:var(--mute);font-size:15px}
+.card{background:var(--card);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh)}
+.circle{width:44px;height:44px;border-radius:22px;border:0;background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:var(--sh1);cursor:pointer;flex:none}
+.pill{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border-radius:22px;background:var(--card);box-shadow:var(--sh1);font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.pill svg{color:var(--acc)}
+.pill.warn{color:var(--no)}.pill.warn svg{color:var(--no)}
+.top{display:flex;align-items:center;gap:10px}
+.top .mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.top .mlabel{font-size:13px;font-weight:600;color:var(--mute)}
+.top .pos{font-size:17px;font-weight:700;line-height:1.3;letter-spacing:0}
+.top .pos:focus{outline:none}.top .pos:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+.prog{display:flex;align-items:center;gap:10px}
+.bar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:4px;background:var(--acc);transition:width .35s ease}
+.score{font-size:13px;font-weight:600;color:var(--mute);white-space:nowrap}
+.tag{align-self:flex-start;font-size:13px;font-weight:600;color:var(--tagink);background:var(--tag);padding:6px 12px;border-radius:999px}
+.q{font-size:20px;line-height:1.35;font-weight:700;letter-spacing:-.01em;margin:0 0 16px}
+.q.word{font-size:26px}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{padding:0;margin-bottom:14px;width:100%}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;min-height:52px;padding:12px 16px;border-radius:16px;background:var(--soft);border:2px solid transparent;font-size:16px;line-height:1.35;color:var(--ink2);cursor:pointer}
+.opt input{position:absolute;opacity:0;width:1px;height:1px}
+.opt .L{flex:none;width:28px;height:28px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--card);font-size:14px;font-weight:700;color:var(--mute);border:2px solid var(--line)}
+.opt .t{flex:1}
+.opt .ic{flex:none;display:none}
+.opt.sel{border-color:var(--acc);color:var(--ink);font-weight:600}.opt.sel .L{background:var(--acc);border-color:var(--acc);color:var(--accink)}
+.opt.right{background:var(--okbg);border-color:var(--ok);color:var(--ink);font-weight:600}.opt.right .L{border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--nobg);border-color:var(--no);color:var(--ink);font-weight:600}.opt.wrong .L{border-color:var(--no);color:var(--no);background:var(--card)}
+.opt.right .ic.ok,.opt.wrong .ic.no{display:block}
+.opt:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.opt.done{cursor:default}
+.fb{gap:6px;padding:16px 18px}
+.fb strong{font-size:15px}.fb.ok strong{color:var(--ok)}.fb.no strong{color:var(--no)}
+.fb p{font-size:15px;line-height:1.5;color:var(--ink2)}
+.src{font-size:13px;color:var(--mute)}
+.spacer{flex:1}
+.cta{position:sticky;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:10px}
+.btn{flex:1;height:56px;border-radius:18px;border:0;background:var(--acc);color:var(--accink);font:700 17px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 18px rgba(36,83,224,.22)}
+.btn.sec{background:var(--card);color:var(--ink);box-shadow:var(--sh1)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn:focus-visible,.circle:focus-visible,.seg button:focus-visible,summary:focus-visible,.mode:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-height:44px;padding:8px 14px;border-radius:999px;border:2px solid var(--line);background:var(--soft);color:var(--ink2);font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--acc);background:var(--tag);color:var(--tagink);font-weight:700}
+.seglabel{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:-6px}
+.modes{display:flex;flex-direction:column;gap:10px}
+.mode{display:flex;align-items:center;gap:14px;text-align:left;min-height:64px;padding:12px 16px;border-radius:18px;border:2px solid transparent;background:var(--soft);color:var(--ink);font:inherit;cursor:pointer}
+.mode[aria-pressed=true]{border-color:var(--acc);background:var(--tag)}
+.mode .mi{width:40px;height:40px;border-radius:12px;background:var(--card);display:flex;align-items:center;justify-content:center;color:var(--acc);flex:none}
+.mode b{display:block;font-size:16px}.mode small{display:block;font-size:13px;color:var(--mute);line-height:1.35}
+.dom{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center}
+.dom+.dom{padding-top:12px;border-top:1px solid var(--line)}
+.dom span{font-size:15px}.dom b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.dom .bar{grid-column:1/-1;height:6px}
+.big{font-size:clamp(56px,16vw,72px);font-weight:700;line-height:1;letter-spacing:-.03em;color:var(--acc)}
+.rev{gap:8px}.rev p{font-size:15px}.rev .yours{color:var(--no)}.rev .corr{color:var(--ok)}
+details summary::-webkit-details-marker{display:none}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;list-style:none}
+details summary::after{content:"";margin-left:auto;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg)}
+details[open] summary::after{transform:rotate(-135deg)}
+.link{background:none;border:0;color:var(--acc);font:600 15px Inter,sans-serif;padding:10px 0;cursor:pointer;align-self:flex-start;min-height:44px}
+/* text, table and chart above the question */
+.pass{gap:10px}
+.pass h3{margin:0;font-size:17px}
+.pass .body p{font-size:16px;line-height:1.6;color:var(--ink2);margin:0 0 10px}
+.pass .body p:last-child{margin:0}
+.pass details summary{font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+th{font-size:13px;color:var(--mute);font-weight:600;vertical-align:bottom}
+.scroll{overflow-x:auto}
+.fig{position:relative;height:230px}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;gap:16px;font-size:13px;color:var(--mute)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.kva{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kva div{background:var(--soft);border-radius:16px;padding:12px 14px;font-size:17px;font-weight:600}
+.kva div small{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:4px}
+.info{font-size:15px;color:var(--ink2);background:var(--soft);border-radius:14px;padding:10px 14px}
+.nog{display:flex;flex-direction:column;gap:8px;font-size:16px;font-weight:500;color:var(--ink2)}
+.nog p{display:flex;gap:10px}.nog b{flex:none}
+.ask{font-size:14px;font-weight:600;color:var(--mute)}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<main class="app">
+<div id="announce" class="sr" aria-live="assertive"></div>
+
+<section id="start" class="view" aria-labelledby="title">
+  <div style="display:flex;flex-direction:column;gap:6px;padding-top:12px">
+    <h1 id="title" tabindex="-1">HP-övning</h1>
+    <p class="lede">Egna frågor i samma format som Högskoleprovet, skrivna med tidigare prov som förebild. Inga frågor är kopierade från riktiga prov.</p>
+  </div>
+  <div class="card">
+    <h2>Läge</h2>
+    <div class="modes" id="modes"></div>
+  </div>
+  <div class="card" id="setup">
+    <h2>Delprov</h2>
+    <p class="seglabel">Verbal del</p>
+    <div class="seg" id="secV"></div>
+    <p class="seglabel">Kvantitativ del</p>
+    <div class="seg" id="secK"></div>
+    <h2>Antal frågor</h2>
+    <div class="seg" id="cnts"></div>
+  </div>
+  <div class="card" id="stats"></div>
+  <div class="spacer"></div>
+  <p class="src" id="avail" aria-live="polite" style="text-align:center"></p>
+  <div class="cta"><button class="btn" id="go">Starta</button></div>
+</section>
+
+<section id="quiz" class="view" hidden>
+  <div class="top">
+    <button class="circle" id="quit" aria-label="Avsluta omgången">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <div class="mid"><span class="mlabel" id="qmode"></span><h1 class="pos" id="pos" tabindex="-1"></h1></div>
+    <div class="pill" id="timer" role="timer" aria-live="off">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>
+      <span id="time">0:00</span>
+    </div>
+  </div>
+  <div class="prog">
+    <div class="bar" aria-hidden="true"><i id="prog"></i></div>
+    <span class="score" id="score"></span>
+  </div>
+  <div id="passage"></div>
+  <form id="qform" class="view" style="gap:16px">
+    <div class="card">
+      <span class="tag" id="qtag"></span>
+      <fieldset>
+        <legend id="qtext"></legend>
+        <div class="opts" id="opts"></div>
+      </fieldset>
+    </div>
+    <div id="fb" aria-live="polite"></div>
+    <div class="spacer"></div>
+    <div class="cta"><button class="btn" id="submit" type="submit" disabled>Svara</button></div>
+  </form>
+</section>
+
+<section id="result" class="view" hidden aria-labelledby="rh">
+  <div class="card" style="align-items:flex-start;padding:22px 20px">
+    <h1 id="rh" tabindex="-1" style="font-size:22px">Resultat</h1>
+    <div class="big" id="pct"></div>
+    <p class="lede" id="rsum"></p>
+  </div>
+  <div class="card" id="rdom"></div>
+  <div id="review" class="view" style="gap:12px"></div>
+  <div class="spacer"></div>
+  <div class="cta"><button class="btn sec" id="home">Till start</button><button class="btn" id="again">Öva på felen</button></div>
+</section>
+
+</main>
+<script>
+// ===== Frågebank =====
+// ORD: [ord, [rätt, fel, fel, fel, fel], förklaring]
+const ORD=[
+["vederhäftig",["pålitlig","snabb","utförlig","motsträvig","högljudd"],"Vederhäftig betyder tillförlitlig och seriös, t.ex. en vederhäftig källa."],
+["obsolet",["föråldrad","oumbärlig","otydlig","omstridd","oförarglig"],"Obsolet betyder föråldrad, något som inte längre används."],
+["eftergiven",["undfallande","efterlängtad","försenad","ångerfull","besviken"],"Den som är eftergiven ger lätt efter och är släpphänt, alltså undfallande."],
+["prekär",["vansklig","förutsägbar","exakt","omfattande","tillfällig"],"Prekär betyder osäker och besvärlig. Fällan är ”tillfällig”: en prekär anställning är ofta tillfällig, men ordet betyder vansklig."],
+["konsensus",["samstämmighet","kompromiss","omröstning","sammanfattning","slutsats"],"Konsensus är när alla är överens. En kompromiss betyder att man möts halvvägs, vilket inte är samma sak."],
+["lakonisk",["kortfattad","långrandig","sorgsen","likgiltig","ironisk"],"Lakonisk betyder kort och koncis, ofta med torr ton."],
+["inkonsekvent",["motsägelsefull","olämplig","obetydlig","ofullständig","oförsiktig"],"Inkonsekvent betyder att man inte håller fast vid samma linje, alltså motsägelsefull."],
+["undanröja",["avlägsna","skjuta upp","dölja","förenkla","ifrågasätta"],"Att undanröja betyder att ta bort, t.ex. undanröja hinder."],
+["ambivalent",["kluven","likgiltig","envis","optimistisk","tillmötesgående"],"Ambivalent betyder att man har motstridiga känslor, alltså är kluven."],
+["pragmatisk",["praktiskt inriktad","principfast","teoretisk","pessimistisk","byråkratisk"],"Pragmatisk betyder att man utgår från vad som fungerar i praktiken."],
+["diskrepans",["skillnad","diskussion","hemlighet","nedgång","fördelning"],"Diskrepans är en skillnad eller brist på överensstämmelse, t.ex. mellan ord och handling."],
+["förorsaka",["vålla","förhindra","förklara","förutse","förvärra"],"Förorsaka betyder orsaka, vålla."],
+["ansats",["försök","anseende","ansvar","åtgärd","slutsats"],"En ansats är ett försök eller en början, t.ex. en ansats till förbättring."],
+["idel",["enbart","ideal","ytterst","ofta","knappt"],"Idel betyder bara eller enbart, t.ex. ”idel glada miner”."],
+["affekterad",["tillgjord","påverkad","upprörd","tillgiven","berörd"],"Affekterad betyder tillgjord eller onaturlig. Fällan är engelskans ”affected” i betydelsen påverkad."],
+["reciprok",["ömsesidig","ensidig","upprepad","tillfällig","ofrivillig"],"Reciprok betyder ömsesidig, t.ex. ett reciprokt avtal mellan två länder."],
+["påfordra",["kräva","påskynda","påstå","antyda","förhindra"],"Påfordra betyder kräva, t.ex. ”situationen påfordrar snabba beslut”."],
+["fadd",["smaklös","besk","härsken","söt","kryddig"],"Fadd betyder smaklös eller intetsägande, både om mat och bildligt."],
+["stringent",["koncis och logiskt sammanhängande","långsam","slumpmässig","svårbegriplig","överdriven"],"Stringent betyder stram, koncis och logiskt sammanhängande, t.ex. en stringent argumentation."],
+["ombesörja",["ordna","oroa sig för","ombilda","protestera","besöka"],"Ombesörja betyder ta hand om eller se till att något blir gjort."],
+["emfas",["eftertryck","inlevelse","överdrift","vänlighet","motstånd"],"Emfas betyder eftertryck, att man betonar något. Förväxla inte med empati (inlevelse)."],
+["sporadisk",["enstaka och oregelbunden","ständig","plötslig","frivillig","gemensam"],"Sporadisk betyder att något förekommer då och då, utan regelbundenhet."],
+["eskalera",["trappas upp","avta","utvecklas långsamt","flyttas","avbrytas"],"Eskalera betyder trappas upp eller öka i omfattning, t.ex. en konflikt som eskalerar."],
+["konvalescent",["person som återhämtar sig efter sjukdom","person som vårdar sjuka","person med kronisk sjukdom","nyutbildad läkare","person som fyllt 65"],"En konvalescent är någon som tillfrisknar efter en sjukdom."],
+["ofrånkomlig",["oundviklig","oåtkomlig","obestridlig","oförutsedd","ofördelaktig"],"Ofrånkomlig betyder att man inte kan komma ifrån den, alltså oundviklig."],
+["bagatell",["småsak","skämt","gräl","prydnad","misstag"],"En bagatell är en obetydlig småsak."],
+["förespegla",["ge löfte om","förutsäga","spegla","förebrå","föreslå"],"Förespegla betyder ge sken av eller utlova, ofta något som inte infrias."],
+["sinekur",["lättsamt välavlönat uppdrag","botemedel","samtycke","uppriktighet","nödlösning"],"En sinekur är en tjänst som ger bra betalt men nästan inget arbete."],
+["eklatant",["uppenbar","elegant","tillfällig","tveksam","hemlig"],"Eklatant betyder påfallande eller uppenbar, t.ex. ett eklatant misstag."],
+["a priori",["på förhand","i efterhand","i första hand","av princip","för säkerhets skull"],"A priori betyder på förhand, före erfarenheten. Motsatsen är a posteriori."],
+["tillskyndare",["pådrivare","motståndare","åskådare","efterträdare","rådgivare"],"En tillskyndare är den som tagit initiativet till eller drivit på något."],
+["negligera",["försumma","förneka","förhandla","förminska","förolämpa"],"Negligera betyder strunta i eller försumma."],
+["inbördes",["sinsemellan","inre","ärftlig","tidigare","frivilligt"],"Inbördes betyder sinsemellan, t.ex. lagens inbördes ordning."],
+["kongruens",["överensstämmelse","sammanträde","konkurrens","samexistens","motsats"],"Kongruens betyder överensstämmelse. Ett sammanträde heter kongress."],
+["avfärda",["avvisa","avresa","avsluta","avsätta","avbryta"],"Avfärda betyder avvisa eller snabbt göra sig av med, t.ex. avfärda en kritik."],
+["medgörlig",["samarbetsvillig","medlidsam","medelmåttig","förtrolig","tystlåten"],"Medgörlig betyder lätt att komma överens med, alltså samarbetsvillig."],
+["tentativ",["försöksvis","frestande","uppmärksam","slutgiltig","spänd"],"Tentativ betyder preliminär eller försöksvis."],
+["ackumulera",["samla på sig","anpassa","acceptera","påskynda","fördela"],"Ackumulera betyder samla eller hopa, t.ex. ackumulerad kunskap."],
+["ha ett finger med i spelet",["vara inblandad","vara skicklig","fuska","ha tur","vara misstänksam"],"Uttrycket betyder att man är delaktig i något, ofta i det fördolda."],
+["vedertagen",["allmänt accepterad","omstridd","föråldrad","nyskapad","officiell"],"Vedertagen betyder allmänt erkänd och accepterad, t.ex. en vedertagen term."]
+];
+// MEK: [mening med ___, [rätt, fel, fel, fel], förklaring]
+const MEK=[
+["Trots att utredningen var ___ kunde den inte ge något entydigt svar på frågan.",["omfattande","ofullständig","kortfattad","ytlig"],"”Trots att” signalerar motsats: man väntar sig att en omfattande utredning ska ge svar, men den gjorde det inte."],
+["Forskarna betonar att sambandet är ___ snarare än ___; det går alltså inte att säga att det ena orsakar det andra.",["korrelativt – kausalt","kausalt – korrelativt","starkt – svagt","tillfälligt – bestående"],"Ett kausalt samband är ett orsakssamband. Eftersom man inte kan säga att det ena orsakar det andra är sambandet bara korrelativt."],
+["Kritiken mot förslaget var så ___ att regeringen till slut valde att dra tillbaka det.",["massiv","sporadisk","försiktig","dämpad"],"Att regeringen drog tillbaka förslaget tyder på att kritiken var kraftig."],
+["Hennes ___ inställning till nya metoder gjorde att avdelningen ofta var först med att pröva dem.",["öppna","skeptiska","avvaktande","likgiltiga"],"Att vara först med nya metoder kräver en öppen inställning."],
+["Romanen har länge betraktats som ___, men nya fynd i författarens brev tyder på att den i själva verket bygger på ___ händelser.",["påhittad – verkliga","självbiografisk – verkliga","samtida – historiska","fragmentarisk – ofullbordade"],"”Men … i själva verket” kräver en kontrast. Påhittad står i motsats till verkliga händelser."],
+["Eftersom materialet var ___ kunde arkeologerna bara dra ___ slutsatser om hur boplatsen hade använts.",["knapphändigt – försiktiga","rikhaltigt – försiktiga","knapphändigt – långtgående","välbevarat – osäkra"],"”Bara” och ”eftersom” visar att lite material gav begränsade slutsatser."],
+["Det nya läkemedlet visade sig vara lika effektivt som det gamla, men med betydligt färre ___.",["biverkningar","användare","studier","fördelar"],"”Men” pekar på en fördel med det nya läkemedlet. Färre biverkningar är en fördel, färre fördelar vore det inte."],
+["Debatten präglades av ___ tonläge; deltagarna avbröt varandra och höjde rösten.",["ett upprivet","ett sakligt","ett dämpat","ett återhållsamt"],"Semikolonet inleder en förklaring: att avbryta och höja rösten är ett upprivet tonläge."],
+["Att döma av de ___ siffrorna tycks satsningen ha varit ___: antalet besökare har fördubblats.",["preliminära – lyckad","slutgiltiga – misslyckad","preliminära – förhastad","osäkra – onödig"],"”Tycks” passar med preliminära siffror, och en fördubbling av besökarna betyder att satsningen var lyckad."],
+["Han var känd för sin ___; han kunde ägna veckor åt att kontrollera en enda uppgift.",["noggrannhet","slarvighet","snabbhet","generositet"],"Att lägga veckor på att kontrollera en uppgift visar noggrannhet."],
+["Lagförslaget fick ___ stöd i riksdagen – samtliga partier röstade för.",["enhälligt","begränsat","tvetydigt","tveksamt"],"När samtliga röstar för är stödet enhälligt."],
+["Medan den förra regeringen ___ frågan, har den nuvarande gjort den till en av sina ___ prioriteringar.",["negligerade – främsta","drev – främsta","prioriterade – lägsta","uppmärksammade – viktigaste"],"”Medan” markerar kontrast: den förra struntade i frågan, den nuvarande prioriterar den högt."],
+["Utställningen blev en ___ framgång: recensenterna var ___ och publiken strömmade till.",["oväntad – entusiastiska","förutsägbar – kritiska","måttlig – ljumma","kortvarig – avvaktande"],"Kolonet förklarar framgången. Bara entusiastiska recensenter stämmer med att publiken strömmade till."],
+["Ordet har med tiden fått en ___ betydelse; det som en gång var ett neutralt ord uppfattas i dag som nedsättande.",["pejorativ","neutral","positiv","teknisk"],"Pejorativ betyder nedsättande, vilket semikolonets förklaring beskriver."],
+["Studien är ___ eftersom den bara omfattar tjugo deltagare, och resultaten bör därför tolkas med ___.",["begränsad – försiktighet","omfattande – försiktighet","begränsad – säkerhet","banbrytande – entusiasm"],"Få deltagare ger en begränsad studie, och då bör resultaten tolkas försiktigt."],
+["Det är ___ att ingen hade förutsett krisen, med tanke på hur många varningssignaler som fanns.",["anmärkningsvärt","självklart","begripligt","naturligt"],"Många varningssignaler gör det förvånande, alltså anmärkningsvärt, att ingen såg krisen komma."],
+["Elbolaget redovisade ett ___ resultat, vilket ___ förklaras av den kalla vintern som ökade efterfrågan på el.",["starkt – delvis","svagt – delvis","starkt – knappast","svagt – främst"],"Ökad efterfrågan på el ger ett starkt resultat för ett elbolag, och vintern förklarar det delvis."],
+["Kommunen har valt att ___ beslutet tills konsekvenserna har utretts.",["skjuta upp","verkställa","fatta","offentliggöra"],"”Tills” visar att något väntar, alltså att beslutet skjuts upp."],
+["Hennes argument var ___, men de byggde på en premiss som visade sig vara ___.",["logiskt sammanhängande – felaktig","svaga – riktig","logiskt sammanhängande – riktig","osammanhängande – felaktig"],"”Men” kräver kontrast: argumenten höll ihop, men grunden var fel."],
+["Även om arten fortfarande är ___ har bestånden ___ under det senaste decenniet tack vare skyddsåtgärderna.",["hotad – ökat","vanlig – minskat","hotad – minskat","utdöd – ökat"],"Skyddsåtgärderna har fått bestånden att öka, ”även om” arten fortfarande är hotad."]
+];
+// XYZ: [fråga, [rätt, fel, fel, fel], förklaring]
+const XYZ=[
+["3x − 7 = 2x + 5. Vad är x?",["12","−2","2","−12"],"Subtrahera 2x från båda leden: x − 7 = 5, så x = 12."],
+["Vad är (2³ · 2⁵) / 2⁴?",["16","8","32","4"],"Potenslagar: 2³⁺⁵⁻⁴ = 2⁴ = 16."],
+["En vara kostar 400 kr. Priset sänks med 25 % och höjs sedan med 25 %. Vad kostar varan nu?",["375 kr","400 kr","350 kr","425 kr"],"400 · 0,75 = 300. Sedan 300 · 1,25 = 375. Höjningen räknas på det lägre priset."],
+["x/3 + x/6 = 5. Vad är x?",["10","15","5","30"],"x/3 = 2x/6, så 3x/6 = x/2 = 5, vilket ger x = 10."],
+["En rektangel har arean 48 cm² och den ena sidan är 6 cm. Vad är omkretsen?",["28 cm","24 cm","14 cm","48 cm"],"Den andra sidan är 48/6 = 8. Omkretsen är 2(6 + 8) = 28."],
+["Medelvärdet av 4, 7, x och 9 är 7. Vad är x?",["8","7","6","10"],"Summan måste vara 4 · 7 = 28. 4 + 7 + 9 = 20, så x = 8."],
+["Förenkla (a + b)² − (a − b)².",["4ab","2ab","0","2a² + 2b²"],"(a² + 2ab + b²) − (a² − 2ab + b²) = 4ab."],
+["Vad är √50 + √18?",["8√2","√68","6√2","34"],"√50 = 5√2 och √18 = 3√2. Summan är 8√2. Rötter kan inte adderas genom att lägga ihop talen under rottecknet."],
+["Var skär linjen y = 2x − 4 x-axeln?",["x = 2","x = −4","x = 4","x = −2"],"På x-axeln är y = 0: 2x − 4 = 0 ger x = 2."],
+["Vinklarna i en triangel förhåller sig som 2 : 3 : 4. Hur stor är den största vinkeln?",["80°","60°","90°","40°"],"2v + 3v + 4v = 180°, så v = 20°. Största vinkeln är 4 · 20° = 80°."],
+["Vad är 0,2 · 0,03?",["0,006","0,06","0,0006","0,6"],"2 · 3 = 6 och antalet decimaler är 1 + 2 = 3, alltså 0,006."],
+["5 maskiner tillverkar 5 detaljer på 5 minuter. Hur lång tid tar det för 100 maskiner att tillverka 100 detaljer?",["5 minuter","100 minuter","20 minuter","1 minut"],"Varje maskin gör en detalj på 5 minuter. 100 maskiner gör 100 detaljer på samma tid."],
+["Vad är summan av lösningarna till x² − 5x + 6 = 0?",["5","6","−5","1"],"x² − 5x + 6 = (x − 2)(x − 3), lösningarna är 2 och 3 med summan 5."],
+["En cirkel har radien 3. Vad är kvoten mellan cirkelns area och dess omkrets?",["1,5","3","π","2/3"],"Arean är 9π och omkretsen 6π. 9π / 6π = 1,5 (i allmänhet r/2)."],
+["Vad är 20 % av 30 % av 500?",["30","250","50","3"],"0,3 · 500 = 150 och 0,2 · 150 = 30."],
+["f(x) = x² − 3x. Vad är f(−2)?",["10","−2","2","−10"],"(−2)² − 3 · (−2) = 4 + 6 = 10."],
+["Vilka x uppfyller 2(x − 3) > x + 1?",["x > 7","x > 5","x < 7","x > −5"],"2x − 6 > x + 1 ger x > 7."],
+["En bil kör 150 km på 1 timme och 30 minuter. Vad är medelhastigheten?",["100 km/h","90 km/h","115 km/h","75 km/h"],"1 h 30 min = 1,5 h. 150 / 1,5 = 100 km/h."],
+["Vad är 1 / (1/2 + 1/3)?",["6/5","5","5/6","1/5"],"1/2 + 1/3 = 5/6, och 1 / (5/6) = 6/5."],
+["Diagonalen i en kvadrat är 6 cm. Vad är kvadratens area?",["18 cm²","36 cm²","12 cm²","9 cm²"],"Arean av en kvadrat är diagonalen i kvadrat delat med 2: 36/2 = 18."],
+["3ˣ = 81. Vad är 3ˣ⁻²?",["9","27","3","81"],"3ˣ⁻² = 3ˣ / 3² = 81/9 = 9."],
+["Linjen y = kx + 3 är parallell med linjen 2y − 6x = 4. Vad är k?",["3","−3","6","2"],"2y = 6x + 4 ger y = 3x + 2. Parallella linjer har samma lutning, så k = 3."],
+["Ett tal ökas med 20 % och blir då 72. Vilket var talet?",["60","57,6","52","64"],"x · 1,2 = 72 ger x = 60. Fällan är att dra av 20 % från 72, vilket ger 57,6."],
+["Vad är medianen av talen 3, 8, 1, 9, 4 och 6?",["5","4","6","31/6"],"Ordnade: 1, 3, 4, 6, 8, 9. Med ett jämnt antal tal är medianen medelvärdet av de två mittersta: (4 + 6)/2 = 5."]
+];
+// KVA: [info, kvantitet I, kvantitet II, svar 0–3, förklaring]
+const KVA_OPTS=["I är större än II","II är större än I","I är lika med II","Informationen är otillräcklig"];
+const KVA=[
+["","3/4","0,7",0,"3/4 = 0,75, som är större än 0,7."],
+["","2¹⁰","10³",0,"2¹⁰ = 1 024 och 10³ = 1 000."],
+["x > 0","x","x²",3,"Om x = 0,5 är x² mindre än x, men om x = 2 är x² större. Det går inte att avgöra."],
+["","(−2)⁴","−2⁴",0,"(−2)⁴ = 16, men −2⁴ = −(2⁴) = −16. Parentesen avgör."],
+["a och b är positiva tal och a + b = 10","ab","25",3,"ab är som störst 25 när a = b = 5, men kan vara mindre (t.ex. 1 · 9 = 9). Både ”lika” och ”II större” är möjligt."],
+["","Antalet sekunder på en timme","Antalet minuter på 2,5 dygn",2,"60 · 60 = 3 600 och 2,5 · 24 · 60 = 3 600."],
+["En triangel har sidorna 3, 4 och 5","Triangelns area","6",2,"3² + 4² = 5², så triangeln är rätvinklig med kateterna 3 och 4. Arean är 3 · 4 / 2 = 6."],
+["","15 % av 80","80 % av 15",2,"0,15 · 80 = 12 och 0,8 · 15 = 12. a % av b är alltid lika med b % av a."],
+["x = −3","x²","−x³",1,"x² = 9 och −x³ = −(−27) = 27."],
+["","√2 + √3","√5",0,"Kvadrera: (√2 + √3)² = 5 + 2√6, som är större än 5."],
+["n är ett heltal","n²","n",3,"För n = 0 och n = 1 är de lika, annars är n² större. Det går inte att avgöra."],
+["Medelvärdet av fem tal är 12. Fyra av talen är 10, 11, 13 och 14","Det femte talet","12",2,"Summan är 5 · 12 = 60. De fyra talen ger 48, så det femte är 12."],
+["","0,1²","0,1³",0,"0,1² = 0,01 och 0,1³ = 0,001. För tal mellan 0 och 1 blir högre potens mindre."],
+["Priset 200 kr höjs med 10 % och sänks sedan med 10 %","Det nya priset","200 kr",1,"200 · 1,1 · 0,9 = 198 kr."],
+["x och y är heltal och x > y","x − y","1",3,"x − y är minst 1 men kan vara större, t.ex. 5. Det går inte att avgöra."],
+["","Arean av en cirkel med diametern 2","3",0,"Radien är 1, så arean är π ≈ 3,14."],
+["a = 2b och b > 0","a/b","2",2,"a/b = 2b/b = 2."],
+["","1/3 + 1/4","3/5",1,"1/3 + 1/4 = 7/12 ≈ 0,58, och 3/5 = 0,6."],
+["x² = 16","x","4",3,"x kan vara 4 eller −4."],
+["","5! / 3!","24",1,"5!/3! = 5 · 4 = 20."]
+];
+// NOG: [fråga, (1), (2), svar 0–4, förklaring]
+const NOG_OPTS=["i (1) men ej i (2)","i (2) men ej i (1)","i (1) tillsammans med (2)","i (1) och (2) var för sig","ej genom de båda påståendena"];
+const NOG=[
+["Hur gammal är Lisa?","Lisa är 4 år äldre än Per.","Lisa och Per är tillsammans 30 år.",2,"Med båda: L = P + 4 och L + P = 30 ger L = 17. Inget av påståendena räcker ensamt."],
+["Vilket värde har x?","2x + 3 = 11","x² = 16",0,"(1) ger x = 4. (2) ger x = 4 eller x = −4, så det räcker inte."],
+["Är heltalet n jämnt?","n + 1 är udda.","3n är jämnt.",3,"(1): om n + 1 är udda är n jämnt. (2): 3 är udda, så 3n är jämnt bara om n är jämnt. Båda räcker var för sig."],
+["Hur många elever går i klassen?","40 % av eleverna är pojkar.","Det går 6 fler flickor än pojkar i klassen.",2,"Med båda: flickorna är 60 %, skillnaden 20 % motsvarar 6 elever, så klassen har 30 elever."],
+["Vad är rektangelns area?","Rektangelns omkrets är 20 cm.","Rektangelns diagonal är √52 cm.",2,"(1) ger a + b = 10 och (2) ger a² + b² = 52. (a + b)² = a² + 2ab + b² ger 100 = 52 + 2ab, så ab = 24."],
+["Hur mycket kostar en kaffe?","Två kaffe och en bulle kostar 70 kr.","En kaffe och två bullar kostar 65 kr.",2,"Två ekvationer med två obekanta: kaffe 25 kr, bulle 20 kr. Ett påstående ensamt har två obekanta."],
+["Vilket är det största av tre på varandra följande heltal?","Summan av talen är 42.","Produkten av det minsta och det största talet är 195.",0,"(1): n + (n+1) + (n+2) = 42 ger 13, 14, 15. (2): n(n+2) = 195 ger n = 13 eller n = −15, så det största talet kan vara 15 eller −13."],
+["Hur lång är sträckan AB?","A och B ligger på en cirkel med radien 5 cm.","AB är en diameter i en cirkel med arean 25π cm².",1,"(2): πr² = 25π ger r = 5 och AB = 10 cm. (1) säger inte var på cirkeln punkterna ligger."],
+["Hur stor är triangelns minsta vinkel?","Triangeln är likbent.","En av triangelns vinklar är 100°.",2,"En triangel kan bara ha en trubbig vinkel, så 100° är toppvinkeln och basvinklarna är 40° var. (2) ensamt säger inte hur de övriga 80° fördelas."],
+["Vad är medelvärdet av a och b?","a + b = 14","a − b = 4",0,"(1) ger medelvärdet 14/2 = 7 direkt. Man behöver inte veta a och b var för sig."],
+["Hur många procent ökade ett företags försäljning från 2024 till 2025?","År 2025 sålde företaget 1 200 enheter.","Försäljningen ökade med 200 enheter.",2,"Med båda: 2024 såldes 1 000 enheter, ökningen var 200/1 000 = 20 %."],
+["Är x > y?","x² > y²","y > 0",4,"Även med båda: x = 5, y = 1 ger x > y, men x = −5, y = 1 ger x < y."]
+];
+// LÄS / ELF / DTK: {t: titel, b: [stycken] eller d: data, q: [[fråga, [rätt, fel, fel, fel], förklaring]]}
+const LAS=[
+{t:"Sömnen och minnet",b:[
+"Att sömnen är viktig för minnet har länge varit känt, men först under de senaste decennierna har forskare börjat förstå hur. En vanlig förklaring är att hjärnan under djupsömnen ”spelar upp” det som hänt under dagen. I försök med råttor har man sett att samma nervceller som aktiverades när djuren lärde sig hitta i en labyrint aktiveras igen, i samma ordning, när de sover. Uppspelningen tycks hjälpa hjärnan att flytta minnen från hippocampus, som fungerar som ett tillfälligt lager, till hjärnbarken där de kan lagras mer långsiktigt.",
+"Men sömnen gör inte bara minnen starkare. Den tycks också sortera dem. I flera studier har försökspersoner fått lära sig information och sedan fått veta att en del av den skulle testas senare. Efter en natts sömn mindes de framför allt det som de förväntade sig att bli prövade på, medan skillnaden var mindre hos dem som i stället varit vakna lika länge. Forskarna tolkar detta som att hjärnan under sömnen prioriterar det som bedöms vara användbart i framtiden.",
+"Det betyder inte att det lönar sig att plugga hela natten före ett prov. Den som offrar sömn för att hinna läsa mer riskerar att förlora just den bearbetning som gör kunskapen bestående."],
+q:[["Vilken funktion har hippocampus enligt texten?",["Den fungerar som ett tillfälligt lager för minnen.","Den lagrar minnen långsiktigt.","Den styr djupsömnen.","Den sorterar bort oviktiga minnen."],"Texten säger att hippocampus ”fungerar som ett tillfälligt lager” och att långsiktig lagring sker i hjärnbarken."],
+["Vad visade studierna där försökspersonerna fick veta att en del skulle testas?",["Sömnen gynnade särskilt minnet av det som förväntades testas.","De som var vakna mindes mer än de som sov.","Sömnen gjorde alla minnen lika starka.","De glömde helt bort det som inte skulle testas."],"Efter sömn mindes de främst det de väntade sig att bli prövade på. Texten säger inget om att resten glömdes helt."],
+["Vilken slutsats drar författaren i sista stycket?",["Sömnen är en del av inlärningen.","Man bör läsa mest kvällen före ett prov.","Sömnbrist påverkar inte korttidsminnet.","Råttor och människor lär sig på olika sätt."],"Författaren varnar för att offra sömn eftersom sömnen gör kunskapen bestående."]]},
+{t:"Stadsodlingens verkliga värde",b:[
+"Odlingslotter, takträdgårdar och pallkragar på bakgårdar har blivit en allt vanligare syn i svenska städer. Ibland lyfts stadsodlingen fram som ett sätt att göra städer självförsörjande på mat. Den bilden håller knappast. Även i de mest ambitiösa projekten står odlingarna för en mycket liten del av det som invånarna äter, och ytan i en tät stad räcker inte till för mer.",
+"Värdet ligger snarare någon annanstans. Forskare som har intervjuat odlare beskriver hur odlingen skapar mötesplatser mellan grannar som annars inte hade träffats. Gemensamma odlingar kräver att man kommer överens om vattning, redskap och vem som ska ta hand om vad under semestern. Sådana små förhandlingar bygger, enligt forskarna, förtroende som sträcker sig utanför odlingen.",
+"Det finns också ekologiska fördelar. Gröna ytor tar hand om regnvatten som annars belastar avloppssystemet, och blommande växter ger föda åt pollinerande insekter. Samtidigt varnar stadsplanerare för att odlingarna inte får bli en ursäkt för att bebygga större parker och grönområden. En pallkrage ersätter inte en park."],
+q:[["Hur ser författaren på idén att stadsodling kan göra städer självförsörjande?",["Författaren menar att den är orealistisk.","Författaren menar att den kan bli verklighet med fler takträdgårdar.","Författaren tar inte ställning.","Författaren menar att den gäller mindre städer."],"”Den bilden håller knappast” – författaren avvisar idén eftersom ytan inte räcker."],
+["Varför bidrar gemensamma odlingar till förtroende enligt forskarna?",["Odlarna måste komma överens om praktiska frågor.","Odlarna delar på skörden.","Odlingarna ligger nära bostäderna.","Odlarna har ofta liknande bakgrund."],"De ”små förhandlingarna” om vattning, redskap och semester bygger förtroende."],
+["Vad varnar stadsplanerarna för?",["Att odlingar används som argument för att bebygga större grönområden.","Att odlingar belastar avloppssystemet.","Att odlingar lockar skadeinsekter.","Att odlingar tar mark från bostäder."],"Odlingarna får inte bli en ursäkt för att bebygga parker. Avloppet nämns, men som något odlingarna avlastar."]]},
+{t:"Lånorden",b:[
+"Svenskan har i alla tider lånat ord från andra språk. Under medeltiden kom en stor mängd ord från lågtyskan genom handeln med Hansan, däribland vardagliga ord som ”betala”, ”språk” och ”frukost”. På 1700-talet var franskan förebilden för det förfinade, och ord som ”fåtölj” och ”trottoar” fick fäste. I dag är det engelskan som är den största långivaren.",
+"Lånorden möts ofta av oro. Kritiker menar att engelska ord tränger ut svenska motsvarigheter och gör språket fattigare. Språkforskare brukar svara att lånord sällan ersätter befintliga ord; oftare fyller de ett tomrum eller får en egen, snävare betydelse vid sidan av det inhemska ordet. Ett exempel är ”mejl”, som inte ersatte ”brev” utan kom att beteckna något nytt.",
+"Det som däremot kan vara ett problem är så kallade domänförluster, alltså att svenskan helt slutar användas inom ett område, till exempel viss forskning eller vissa yrken. Då handlar det inte om enskilda ord utan om att det inte längre går att tala om ett ämne på svenska."],
+q:[["Vilket påstående stämmer med texten?",["Franska ord lånades in särskilt under 1700-talet.","De flesta lånord i dag kommer från lågtyskan.","Ordet ”frukost” kommer från franskan.","Lånord ersätter oftast svenska ord."],"Texten säger att franskan var förebilden på 1700-talet. Frukost kom från lågtyskan, och i dag är engelskan största långivaren."],
+["Varför nämns ordet ”mejl”?",["Som exempel på ett lånord som betecknar något nytt.","Som exempel på ett ord som trängt ut ett svenskt ord.","Som exempel på en domänförlust.","Som exempel på ett lågtyskt lånord."],"Mejl ersatte inte brev utan kom att beteckna något nytt."],
+["Vad menas med domänförlust enligt texten?",["Att svenskan upphör att användas inom ett visst område.","Att ett svenskt ord byts ut mot ett engelskt.","Att ett ord får en snävare betydelse.","Att dialekter försvinner."],"Texten definierar det som att svenskan helt slutar användas inom ett område."]]},
+{t:"Tåget som skapade nya resor",b:[
+"När en ny pendeltågslinje öppnade mellan två mellanstora orter förväntade sig planerarna att bilresorna längs sträckan skulle minska kraftigt. Ett år senare visade mätningar att trafiken på motorvägen var nästan oförändrad. Samtidigt hade det totala antalet resor mellan orterna ökat med en fjärdedel.",
+"Förklaringen var att tåget inte i första hand lockade bilister. Många av resenärerna hade tidigare inte rest alls mellan orterna, eller hade gjort det sällan. När restiden kortades och det blev möjligt att arbeta under resan började fler söka jobb i grannorten. Vissa flyttade dessutom till den mindre orten, där bostäderna var billigare, och behöll jobbet i den större.",
+"För planerarna var resultatet både en besvikelse och en framgång. Målet att minska biltrafiken hade inte nåtts, men arbetsmarknaden hade vidgats på ett sätt som ingen räknat med. Erfarenheten visar, menar trafikforskare, att ny infrastruktur ofta skapar nya resor snarare än att flytta befintliga."],
+q:[["Hur förändrades biltrafiken efter att linjen öppnat?",["Den var i stort sett oförändrad.","Den minskade kraftigt.","Den ökade med en fjärdedel.","Den minskade med en fjärdedel."],"Trafiken på motorvägen var nästan oförändrad. Det var det totala antalet resor som ökade med en fjärdedel."],
+["Vilka var många av de nya tågresenärerna enligt texten?",["Personer som tidigare sällan eller aldrig rest mellan orterna.","Tidigare bilister.","Studenter.","Turister."],"Tåget lockade inte i första hand bilister utan personer som tidigare inte rest eller rest sällan."],
+["Vilken generell slutsats drar trafikforskarna?",["Ny infrastruktur skapar ofta nya resor.","Pendeltåg minskar alltid biltrafiken.","Bostadspriser styr var folk arbetar.","Motorvägar bör byggas före järnvägar."],"Ny infrastruktur ”skapar nya resor snarare än att flytta befintliga”."]]}
+];
+const ELF=[
+{t:"The return of the night train",b:[
+"For decades, overnight trains in Europe seemed destined to disappear. Cheap flights and high-speed rail had made them look slow and old-fashioned, and many routes were cut. Recently, however, a number of operators have relaunched sleeper services, encouraged by travellers who want to avoid flying for environmental reasons.",
+"The revival has not been easy. Sleeper trains are expensive to run: each passenger occupies far more space than on a day train, and the carriages are used only once every twenty-four hours. Crossing borders adds further complications, since operators must deal with different safety rules, electrical systems and track fees in each country. Some companies have responded by sharing carriages and staff across several routes, so that a train arriving in the morning can be cleaned and sent back out the same evening.",
+"Supporters argue that comparing ticket prices with those of budget airlines is misleading. A night train, they point out, also saves the traveller the cost of a hotel room and turns travel time into sleeping time. Whether enough passengers will see it that way remains to be seen."],
+q:[["According to the text, why are sleeper trains costly to operate?",["Passengers take up a lot of space and carriages are used infrequently.","They need more energy than day trains.","Passengers expect meals to be included.","They must travel at lower speeds."],"Texten nämner två skäl: varje resenär tar mycket plats och vagnarna används bara en gång per dygn."],
+["What is said about routes that cross borders?",["They involve dealing with differing national rules and systems.","They are banned in some countries.","They are more profitable than domestic routes.","They are mainly run by airlines."],"Operatörerna måste hantera olika säkerhetsregler, elsystem och banavgifter i varje land."],
+["What do supporters of night trains argue?",["A fair price comparison should include savings on accommodation.","Night trains are cheaper than all flights.","Night trains are faster than flying.","Airlines should be taxed more heavily."],"Förespråkarna menar att jämförelsen är missvisande eftersom man också sparar in hotellnatten."]]},
+{t:"Not just honeybees",b:[
+"When people think of pollinators, they usually think of honeybees. Yet the honeybee is only one of roughly 20,000 bee species worldwide, and most of the others live very different lives. The majority are solitary: each female builds her own nest, often a small tunnel in the ground or in dead wood, and raises her offspring without help.",
+"These wild bees are frequently more effective pollinators than honeybees for particular crops. Some species visit flowers earlier in the morning or in colder weather; others shake pollen loose with rapid vibrations, a technique honeybees cannot use. Tomatoes and blueberries, for example, benefit greatly from such “buzz pollination”.",
+"Ironically, efforts to help pollinators can sometimes harm them. Placing large numbers of honeybee hives in nature reserves may increase competition for flowers and spread diseases to wild species. Researchers therefore argue that protecting pollinators is less about keeping more hives and more about preserving the varied habitats – patches of bare soil, flowering meadows, old trees – that wild bees depend on."],
+q:[["What is true of most bee species, according to the text?",["They do not live in colonies.","They produce honey.","They nest in hives.","They only visit one type of flower."],"De flesta arter är solitära: varje hona bygger sitt eget bo."],
+["Why are tomatoes mentioned?",["As an example of a crop helped by a technique honeybees lack.","As a crop that honeybees pollinate best.","As a crop that needs no pollination.","As a crop threatened by bee diseases."],"Tomater gynnas av vibrationspollinering, som honungsbin inte kan utföra."],
+["What do the researchers recommend?",["Focusing on the habitats that wild bees need.","Placing more hives in nature reserves.","Breeding wild bees in captivity.","Growing more tomatoes and blueberries."],"Att skydda pollinerare handlar mer om varierade livsmiljöer än om fler bikupor."]]},
+{t:"Pen versus keyboard",b:[
+"Many schools have reduced the time spent teaching handwriting, arguing that pupils will mostly write on keyboards anyway. A growing body of research suggests this may be a mistake. In several experiments, students who took notes by hand remembered the content of a lecture better than those who typed, even though the typists wrote down more words.",
+"The researchers’ explanation is that handwriting is slow. Because it is impossible to write down everything, students taking notes by hand are forced to select and rephrase, which requires them to process what they hear. Typists, by contrast, tend to transcribe the lecture almost word for word, which demands little thought.",
+"Not everyone is convinced. Critics note that later attempts to repeat the experiments have produced weaker results, and that the advantage may disappear if typists are simply told not to transcribe. In that case, the lesson would concern how students take notes rather than which tool they use."],
+q:[["In the experiments described, what was true of the students who typed?",["They wrote more but remembered less.","They wrote less and remembered less.","They remembered more.","They rephrased more."],"De som skrev på tangentbord fick ner fler ord men mindes innehållet sämre."],
+["Why does handwriting supposedly help memory?",["Its slowness forces students to select and rephrase.","It activates more parts of the brain.","It is less distracting than a computer.","Students review handwritten notes more often."],"Eftersom det går långsamt måste man välja ut och formulera om, vilket kräver bearbetning."],
+["What is the critics’ main point?",["The key factor may be how notes are taken rather than the tool.","Typing is always better than handwriting.","The original experiments were dishonest.","Handwriting should no longer be taught."],"Kritikerna menar att fördelen kanske försvinner om man inte transkriberar ordagrant, alltså handlar det om strategi."]]},
+{t:"Museums online",b:[
+"Over the past two decades, museums around the world have photographed and catalogued millions of objects and put the images online. The aim has been to make collections available to people who cannot visit in person, and to researchers who need to compare objects held in different places.",
+"The work has turned out to be more demanding than many expected. Photographing an object is only the first step; it must also be described, dated and linked to information about where it came from. For older collections, that information is often incomplete or recorded in handwritten ledgers that must be interpreted. Digital files also need to be stored and migrated to new formats as technology changes, a cost that never ends.",
+"Some curators were initially worried that online access would reduce the number of visitors. So far, the opposite appears to be the case at many institutions: people who discover an object online often want to see it in person. Digitisation, it seems, works less as a substitute for the museum than as an advertisement for it."],
+q:[["Which task is described as never-ending?",["Storing digital files and moving them to new formats.","Photographing objects.","Interpreting handwritten ledgers.","Comparing objects held in different places."],"Lagring och migrering till nya format beskrivs som ”a cost that never ends”."],
+["What does the text say about older collections?",["Information about them is often incomplete.","They have already been fully digitised.","They are rarely visited.","They are too fragile to photograph."],"Uppgifterna är ofta ofullständiga eller finns i handskrivna liggare."],
+["What effect has online access had on museum visits?",["It seems to have encouraged visits.","It has reduced visits.","It has had no effect.","It is too early to say."],"Många vill se föremålet på plats efter att ha hittat det på nätet – digitaliseringen fungerar som reklam."]]}
+];
+const DTK=[
+{t:"Uppvärmning i hushållen",d:{kind:"table",cap:"Andel hushåll i en kommun efter huvudsakligt uppvärmningssätt, procent.",head:["Uppvärmning","2015","2025"],rows:[["Fjärrvärme","45","55"],["Värmepump","25","30"],["Direktverkande el","20","10"],["Övrigt","10","5"],["Antal hushåll totalt","20 000","24 000"]]},
+q:[["Hur många hushåll hade värmepump år 2025?",["7 200","5 000","6 000","7 500"],"30 % av 24 000 = 7 200. Glöm inte att antalet hushåll skiljer sig mellan åren."],
+["Med hur många ökade antalet hushåll med fjärrvärme från 2015 till 2025?",["4 200","2 400","2 000","10"],"2015: 0,45 · 20 000 = 9 000. 2025: 0,55 · 24 000 = 13 200. Ökning 4 200. ”10” är ökningen i procentenheter."],
+["Hur förändrades antalet hushåll med direktverkande el från 2015 till 2025?",["Det minskade med 40 %.","Det minskade med 50 %.","Det minskade med 10 %.","Det minskade med 20 %."],"2015: 4 000 hushåll. 2025: 2 400. Minskningen 1 600 är 40 % av 4 000. Andelen halverades, men antalet hushåll ökade."]]},
+{t:"Besökare på ett museum",d:{kind:"bars",cap:"Antal besökare per kvartal, tusental.",cats:["Kv 1","Kv 2","Kv 3","Kv 4"],series:[["2024",[40,55,80,45]],["2025",[44,60,72,54]]]},
+q:[["Under vilket kvartal ökade antalet besökare mest i procent från 2024 till 2025?",["Kvartal 4","Kvartal 1","Kvartal 2","Kvartal 3"],"Kv 1: +10 %. Kv 2: +9 %. Kv 3: −10 %. Kv 4: 9/45 = +20 %."],
+["Ungefär hur stor andel av 2025 års besökare kom under kvartal 3?",["31 %","36 %","25 %","28 %"],"Totalt 2025: 44 + 60 + 72 + 54 = 230. 72/230 ≈ 0,31. (36 % gäller 2024.)"],
+["Hur många fler besökare hade museet totalt år 2025 än år 2024?",["10 000","4 500","1 000","8 000"],"2024: 220 tusen. 2025: 230 tusen. Skillnaden är 10 tusen."]]},
+{t:"Pendling till tre arbetsplatser",d:{kind:"table",cap:"Antal anställda efter vanligaste färdsätt till arbetet.",head:["Arbetsplats","Bil","Kollektivt","Cykel/gång"],rows:[["A","120","60","20"],["B","45","90","15"],["C","30","25","45"]]},
+q:[["På vilken arbetsplats var andelen som cyklade eller gick störst?",["C","A","B","Andelen var lika stor på alla"],"A: 20/200 = 10 %. B: 15/150 = 10 %. C: 45/100 = 45 %."],
+["Ungefär hur stor andel av samtliga anställda på de tre arbetsplatserna åkte bil?",["43 %","33 %","50 %","39 %"],"Bil: 120 + 45 + 30 = 195. Totalt 450 anställda. 195/450 ≈ 43 %."],
+["Om hälften av bilisterna på arbetsplats A i stället började åka kollektivt, hur stor andel av de anställda på A skulle då åka kollektivt?",["60 %","30 %","45 %","50 %"],"60 + 60 = 120 åker kollektivt av 200 anställda, alltså 60 %."]]},
+{t:"Väder januari–juni",d:{kind:"table",cap:"Medeltemperatur och nederbörd per månad på en ort.",head:["Månad","Temp. (°C)","Nederbörd (mm)"],rows:[["Januari","−3","45"],["Februari","−2","30"],["Mars","1","35"],["April","6","30"],["Maj","12","40"],["Juni","15","60"]]},
+q:[["Under hur många av månaderna var nederbörden högre än medelvärdet för hela perioden?",["2","3","1","4"],"Totalt 240 mm på 6 månader, medelvärde 40 mm. Bara januari (45) och juni (60) ligger över. Maj är lika med medelvärdet."],
+["Mellan vilka två på varandra följande månader ökade medeltemperaturen mest?",["April–maj","Mars–april","Maj–juni","Februari–mars"],"April–maj: +6. Mars–april: +5. Maj–juni: +3. Februari–mars: +3."],
+["Hur stor var den sammanlagda nederbörden under mars–maj?",["105 mm","100 mm","35 mm","140 mm"],"35 + 30 + 40 = 105 mm."]]}
+];
+
+// ===== App =====
+{
+const SECS=["ORD","LAS","MEK","ELF","XYZ","KVA","NOG","DTK"];
+const INFO={ORD:["ORD","Ordförståelse",3,10],LAS:["LÄS","Svensk läsförståelse",22,10],MEK:["MEK","Meningskomplettering",8,10],ELF:["ELF","Engelsk läsförståelse",22,10],
+ XYZ:["XYZ","Matematisk problemlösning",12,12],KVA:["KVA","Kvantitativa jämförelser",10,10],NOG:["NOG","Kvantitativa resonemang",10,6],DTK:["DTK","Diagram, tabeller och kartor",23,12]};
+const VERB=["ORD","LAS","MEK","ELF"],KVANT=["XYZ","KVA","NOG","DTK"];
+const PASSES={LAS,ELF,DTK};
+// normalisera till en lista
+const Q=[];
+ORD.forEach((x,i)=>Q.push({id:"ORD"+i,s:"ORD",q:x[0],o:x[1],a:0,e:x[2],sh:1}));
+MEK.forEach((x,i)=>Q.push({id:"MEK"+i,s:"MEK",q:x[0],o:x[1],a:0,e:x[2],sh:1}));
+XYZ.forEach((x,i)=>Q.push({id:"XYZ"+i,s:"XYZ",q:x[0],o:x[1],a:0,e:x[2],sh:1}));
+KVA.forEach((x,i)=>Q.push({id:"KVA"+i,s:"KVA",info:x[0],k1:x[1],k2:x[2],o:KVA_OPTS,a:x[3],e:x[4],sh:0}));
+NOG.forEach((x,i)=>Q.push({id:"NOG"+i,s:"NOG",q:x[0],s1:x[1],s2:x[2],o:NOG_OPTS,a:x[3],e:x[4],sh:0}));
+for(const s of ["LAS","ELF","DTK"])PASSES[s].forEach((p,pi)=>p.q.forEach((x,i)=>Q.push({id:s+pi+"_"+i,s,p:pi,q:x[0],o:x[1],a:0,e:x[2],sh:1})));
+const EXAM_SECS=55*60;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const range=n=>[...Array(n).keys()];
+const fmt=s=>{s=Math.max(0,Math.floor(s));const m=Math.floor(s/60),x=String(s%60).padStart(2,"0");return `${m}:${x}`};
+let store={};try{store=JSON.parse(localStorage.getItem("hp-stats")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("hp-stats",JSON.stringify(store))}catch(e){}};
+const ICON={
+ practice:'<path d="M4 19V6a2 2 0 0 1 2-2h12v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h12"/>',
+ verb:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+ kvant:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/>',
+ missed:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'};
+const MODES=[["practice","Övning","Välj delprov. Svar och förklaring direkt efter varje fråga."],["verb","Provpass verbalt","ORD, LÄS, MEK och ELF – 40 frågor på 55 minuter. Facit i slutet."],["kvant","Provpass kvantitativt","XYZ, KVA, NOG och DTK – 40 frågor på 55 minuter. Facit i slutet."],["missed","Repetera felsvar","Frågor du senast svarade fel på."]];
+let cfg={mode:"practice",secs:[...SECS],n:20};
+let S=null,timerId=null;
+const isExam=m=>m==="verb"||m==="kvant";
+
+function pool(){const ids=Q.map((_,i)=>i).filter(i=>cfg.secs.includes(Q[i].s));return cfg.mode==="missed"?ids.filter(i=>store[Q[i].id]&&store[Q[i].id].last===0):ids}
+function renderStart(){
+  $("#modes").innerHTML=MODES.map(([v,t,d])=>`<button type="button" class="mode" data-mode="${v}" aria-pressed="${v===cfg.mode}"><span class="mi"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg></span><span><b>${t}</b><small>${d}</small></span></button>`).join("");
+  const segs=list=>list.map(s=>`<button type="button" data-sec="${s}" aria-pressed="${cfg.secs.includes(s)}" aria-label="${INFO[s][1]}">${INFO[s][0]}</button>`).join("");
+  $("#secV").innerHTML=segs(VERB);$("#secK").innerHTML=segs(KVANT);
+  $("#cnts").innerHTML=[[10,"10"],[20,"20"],[40,"40"],[0,"Alla"]].map(([v,t])=>`<button type="button" data-cnt="${v}" aria-pressed="${v===cfg.n}">${t}</button>`).join("");
+  const ex=isExam(cfg.mode);$("#setup").hidden=ex;
+  const p=ex?40:pool().length;
+  $("#avail").textContent=ex?`${Q.length} frågor i banken · varje provpass blandas på nytt`:(cfg.mode==="missed"&&!p)?"Inga felsvar sparade för valda delprov.":`${p} frågor tillgängliga`;
+  $("#go").disabled=!ex&&!p;
+  renderStats();
+}
+function secRows(list,getAns){return list.map(s=>{const r=getAns(s);if(!r)return"";const [k,n,sub]=r;const pct=n?Math.round(k/n*100):0;
+  return `<div class="dom"><span>${INFO[s][0]} · ${INFO[s][1]}${sub?`<br><small class="src">${sub}</small>`:""}</span><b>${n?(sub?pct+" %":k+"/"+n):"–"}</b><div class="bar" aria-hidden="true"><i style="width:${pct}%"></i></div></div>`}).join("")}
+function renderStats(){
+  const any=Object.keys(store).length;
+  const rows=secRows(SECS,s=>{const ids=Q.filter(q=>q.s===s);const seen=ids.filter(q=>store[q.id]);const ok=seen.filter(q=>store[q.id].last===1).length;return [ok,seen.length,`${seen.length} av ${ids.length} besvarade`]});
+  $("#stats").innerHTML=`<details${any?" open":""}><summary>Din träffsäkerhet</summary><div style="display:flex;flex-direction:column;gap:12px;padding-top:8px">${rows}${any?'<button class="link" id="reset" type="button">Nollställ statistik</button>':'<p class="src">Sparas på den här enheten när du börjar öva.</p>'}</div></details>`;
+}
+function pickSection(s){
+  const n=INFO[s][3];
+  if(PASSES[s]){let out=[];for(const pi of shuf(range(PASSES[s].length)))out=out.concat(Q.map((q,i)=>q.s===s&&q.p===pi?i:-1).filter(i=>i>=0));return out.slice(0,n)}
+  return shuf(Q.map((q,i)=>q.s===s?i:-1).filter(i=>i>=0)).slice(0,n);
+}
+function say(t){const a=$("#announce");a.textContent="";setTimeout(()=>{a.textContent=t},50)}
+function show(id){for(const s of ["start","quiz","result"])$("#"+s).hidden=s!==id;window.scrollTo(0,0)}
+function start(){
+  let ids;
+  if(isExam(cfg.mode))ids=(cfg.mode==="verb"?VERB:KVANT).flatMap(pickSection);
+  else{ids=shuf(pool());if(cfg.n)ids=ids.slice(0,cfg.n)}
+  if(!ids.length)return;
+  S={ids,i:0,ans:[],orders:ids.map(i=>Q[i].sh?shuf(range(Q[i].o.length)):range(Q[i].o.length)),answered:false,exam:isExam(cfg.mode),kind:cfg.mode,t0:Date.now(),mode:MODES.find(m=>m[0]===cfg.mode)[1]};
+  $("#qmode").textContent=S.mode;
+  show("quiz");clearInterval(timerId);timerId=setInterval(tick,1000);tick();showQ();
+}
+function tick(){
+  const el=(Date.now()-S.t0)/1000;
+  if(S.exam){const left=EXAM_SECS-el;$("#timer").classList.toggle("warn",left<300);
+    if(left>0){$("#time").textContent=fmt(left);$("#timer").setAttribute("aria-label",`Tid kvar ${fmt(left)}`)}
+    else{$("#time").textContent="+"+fmt(-left);$("#timer").setAttribute("aria-label",`Tiden är slut, ${fmt(-left)} över`)}
+    if(left<=300&&!S.w5){S.w5=true;say("5 minuter kvar av provpasset.")}
+    if(left<=0&&!S.w0){S.w0=true;say("Tiden är slut. Du kan fortsätta, men på riktiga provet hade passet avslutats nu.")}}
+  else{$("#time").textContent=fmt(el);$("#timer").setAttribute("aria-label",`Tid ${fmt(el)}`)}
+}
+const OK='<svg class="ic ok" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--ok)" role="img" aria-label="Rätt svar"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const NO='<svg class="ic no" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" style="color:var(--no)" role="img" aria-label="Ditt svar, fel"><path d="M7 7l10 10M17 7L7 17"/></svg>';
+function renderData(d){
+  if(d.kind==="table")return `<div class="scroll"><table><caption class="sr">${esc(d.cap)}</caption><thead><tr>${d.head.map(h=>`<th scope="col">${esc(h)}</th>`).join("")}</tr></thead><tbody>${d.rows.map(r=>`<tr>${r.map((c,i)=>i?`<td>${esc(c)}</td>`:`<th scope="row" style="text-align:left;font-size:15px;color:var(--ink);font-weight:500">${esc(c)}</th>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const cols=["var(--acc2)","var(--acc)"];
+  return `<div class="legend" aria-hidden="true">${d.series.map((s,i)=>`<span><i style="background:${cols[i]}"></i>${esc(s[0])}</span>`).join("")}</div><div class="fig" id="chart" aria-hidden="true"></div>
+  <details><summary>Visa som tabell</summary><div class="scroll"><table><thead><tr><th scope="col">Kvartal</th>${d.series.map(s=>`<th scope="col">${esc(s[0])}</th>`).join("")}</tr></thead><tbody>${d.cats.map((c,ci)=>`<tr><td>${esc(c)}</td>${d.series.map(s=>`<td>${s[1][ci]}</td>`).join("")}</tr>`).join("")}</tbody></table></div></details>`;
+}
+let chartObs=null;
+function drawBars(d){
+  const el=$("#chart");if(!el)return;
+  const draw=()=>{const W=el.clientWidth,H=el.clientHeight;if(!W)return;
+    const max=100,pl=34,pb=26,pt=18,cw=(W-pl)/d.cats.length,bw=Math.min(28,cw*.32),cols=["var(--acc2)","var(--acc)"];
+    let g="";for(let t=0;t<=max;t+=20){const y=pt+(H-pt-pb)*(1-t/max);g+=`<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${pl-6}" y="${y+4}" text-anchor="end" font-size="11" fill="var(--mute)">${t}</text>`}
+    d.cats.forEach((c,ci)=>{const cx=pl+cw*ci+cw/2;d.series.forEach((s,si)=>{const v=s[1][ci],h=(H-pt-pb)*v/max,x=cx+(si-1)*bw-1+si*2,y=H-pb-h;
+      g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="4" fill="${cols[si]}"/><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink2)">${v}</text>`});
+      g+=`<text x="${cx}" y="${H-7}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(c)}</text>`});
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" font-family="Inter,system-ui,sans-serif">${g}</svg>`};
+  if(chartObs)chartObs.disconnect();chartObs=new ResizeObserver(draw);chartObs.observe(el);draw();
+}
+function renderPassage(q){
+  const box=$("#passage");
+  if(!PASSES[q.s]){box.innerHTML="";box.dataset.k="";return}
+  const k=q.s+q.p;if(box.dataset.k===k)return;box.dataset.k=k;
+  const p=PASSES[q.s][q.p],en=q.s==="ELF";
+  const label=q.s==="DTK"?"Uppgifter":"Text";
+  const inner=p.d?`<p class="src">${esc(p.d.cap)} Fiktiva data.</p>${renderData(p.d)}`:`<div class="body"${en?' lang="en"':""}>${p.b.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
+  box.innerHTML=`<div class="card pass"><span class="tag">${label}</span><h3${en?' lang="en"':""}>${esc(p.t)}</h3>${inner}</div>`;
+  if(p.d&&p.d.kind==="bars")drawBars(p.d);
+}
+function qHTML(q){
+  const en=q.s==="ELF";
+  if(q.s==="KVA")return `${q.info?`<p class="info">${esc(q.info)}</p>`:""}<div class="kva" style="margin-top:12px"><div><small>Kvantitet I</small>${esc(q.k1)}</div><div><small>Kvantitet II</small>${esc(q.k2)}</div></div>`;
+  if(q.s==="NOG")return `<span class="q" style="display:block;margin-bottom:12px">${esc(q.q)}</span><div class="nog"><p><b>(1)</b><span>${esc(q.s1)}</span></p><p><b>(2)</b><span>${esc(q.s2)}</span></p></div><p class="ask" style="margin-top:12px">Tillräcklig information för lösningen erhålls</p>`;
+  if(q.s==="ORD")return `<span class="q word">${esc(q.q)}</span>`;
+  return `<span class="q"${en?' lang="en"':""}>${esc(q.q)}</span>`;
+}
+function showQ(){
+  const idx=S.ids[S.i],q=Q[idx],ord=S.orders[S.i];S.answered=false;
+  $("#pos").textContent=`Fråga ${S.i+1} av ${S.ids.length}`;
+  const ok=S.ans.filter(a=>a.ok).length;
+  $("#score").textContent=S.exam?"":`${ok}/${S.ans.length} rätt`;
+  $("#prog").style.width=(S.i/S.ids.length*100)+"%";
+  $("#qtag").textContent=S.exam?`${INFO[q.s][0]} · rek. ${INFO[q.s][2]} min`:`${INFO[q.s][0]} · ${INFO[q.s][1]}`;
+  if(S.exam&&(S.i===0||Q[S.ids[S.i-1]].s!==q.s))say(`Nytt delprov: ${INFO[q.s][1]}, rekommenderad tid ${INFO[q.s][2]} minuter.`);
+  renderPassage(q);
+  $("#qtext").innerHTML=qHTML(q);
+  const en=q.s==="ELF";
+  $("#opts").innerHTML=ord.map((o,k)=>`<label class="opt" data-o="${o}"><input type="radio" name="opt" value="${o}"><span class="L" aria-hidden="true">${"ABCDE"[k]}</span><span class="t"${en?' lang="en"':""}>${esc(q.o[o])}</span>${o===q.a?OK:NO}</label>`).join("");
+  $("#fb").innerHTML="";$("#submit").textContent=S.exam&&S.i+1===S.ids.length?"Lämna in":"Svara";$("#submit").disabled=true;
+  window.scrollTo(0,0);$("#pos").focus({preventScroll:true});
+}
+function choose(){document.querySelectorAll(".opt").forEach(l=>l.classList.toggle("sel",l.querySelector("input").checked));$("#submit").disabled=false}
+function answer(){
+  const sel=document.querySelector("#opts input:checked");if(!sel)return;
+  const idx=S.ids[S.i],q=Q[idx],o=+sel.value,ok=o===q.a;
+  S.ans.push({idx,o,ok});S.answered=true;
+  store[q.id]={last:ok?1:0,n:(store[q.id]?.n||0)+1};save();
+  if(S.exam){next();return}
+  document.querySelectorAll(".opt").forEach(l=>{const v=+l.dataset.o;l.classList.add("done");l.querySelector("input").disabled=true;
+    if(v===q.a)l.classList.add("right");else if(v===o)l.classList.add("wrong")});
+  $("#score").textContent=`${S.ans.filter(a=>a.ok).length}/${S.ans.length} rätt`;
+  $("#fb").innerHTML=`<div class="card fb ${ok?"ok":"no"}"><strong>${ok?"Rätt!":"Inte riktigt"}</strong><p>${ok?"":`Rätt svar: <b>${esc(q.o[q.a])}</b>. `}${esc(q.e)}</p></div>`;
+  $("#submit").textContent=S.i+1<S.ids.length?"Nästa fråga":"Visa resultat";$("#submit").disabled=false;$("#submit").focus();
+  $("#fb").scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+function next(){S.i++;if(S.i<S.ids.length)showQ();else finish()}
+function qLabel(q){
+  if(q.s==="KVA")return `${q.info?q.info+". ":""}I: ${q.k1} · II: ${q.k2}`;
+  if(q.s==="NOG")return `${q.q} (1) ${q.s1} (2) ${q.s2}`;
+  if(q.s==="ORD")return `Ordet: ${q.q}`;
+  return q.q;
+}
+function finish(){
+  clearInterval(timerId);if(chartObs)chartObs.disconnect();$("#passage").dataset.k="";show("result");
+  const tot=S.ans.length,ok=S.ans.filter(a=>a.ok).length,pct=tot?Math.round(ok/tot*100):0;
+  $("#pct").textContent=S.exam?`${ok}/${S.ids.length}`:pct+" %";
+  $("#rsum").textContent=S.exam?`${pct} % rätt av ${tot} besvarade · ${fmt((Date.now()-S.t0)/1000)} av 55:00`:`${ok} rätt av ${tot} besvarade${S.ids.length>tot?` (av ${S.ids.length})`:""} · ${fmt((Date.now()-S.t0)/1000)}`;
+  const used=SECS.filter(s=>S.ans.some(a=>Q[a.idx].s===s));
+  $("#rdom").innerHTML=secRows(used,s=>{const a=S.ans.filter(x=>Q[x.idx].s===s);return [a.filter(x=>x.ok).length,a.length,""]});$("#rdom").hidden=!used.length;
+  const wrong=S.ans.filter(a=>!a.ok);$("#again").hidden=!wrong.length;
+  $("#review").innerHTML=wrong.length?`<h2 style="padding:8px 4px 0">Att repetera (${wrong.length})</h2>`+wrong.map(a=>{const q=Q[a.idx],en=q.s==="ELF"?' lang="en"':"";
+    const src=PASSES[q.s]?`<span class="src">${q.s==="DTK"?"Uppgifter":"Text"}: ${esc(PASSES[q.s][q.p].t)}</span>`:"";
+    return `<div class="card rev"><span class="tag">${INFO[q.s][0]} · ${INFO[q.s][1]}</span>${src}<p${en} style="font-weight:700">${esc(qLabel(q))}</p><p class="yours">Ditt svar: <span${en}>${esc(q.o[a.o])}</span></p><p class="corr">Rätt svar: <span${en}>${esc(q.o[q.a])}</span></p><p class="src" style="font-size:14px">${esc(q.e)}</p></div>`}).join(""):`<div class="card"><p>Inga fel i den här omgången.</p></div>`;
+  $("#rh").focus();
+}
+function home(){clearInterval(timerId);if(chartObs)chartObs.disconnect();$("#passage").dataset.k="";show("start");renderStart();$("#title").focus()}
+$("#start").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.mode)cfg.mode=b.dataset.mode;
+  else if(b.dataset.sec){const s=b.dataset.sec;cfg.secs=cfg.secs.includes(s)?cfg.secs.filter(x=>x!==s):SECS.filter(x=>x===s||cfg.secs.includes(x))}
+  else if(b.dataset.cnt!==undefined)cfg.n=+b.dataset.cnt;
+  else if(b.id==="reset"){store={};save()}
+  else if(b.id==="go"){start();return}
+  else return;
+  const sel=b.dataset.mode?`[data-mode="${b.dataset.mode}"]`:b.dataset.sec?`[data-sec="${b.dataset.sec}"]`:b.dataset.cnt!==undefined?`[data-cnt="${b.dataset.cnt}"]`:"#go";
+  renderStart();document.querySelector(sel)?.focus();
+});
+$("#opts").addEventListener("change",choose);
+$("#qform").addEventListener("submit",e=>{e.preventDefault();if(S.answered&&!S.exam)next();else answer()});
+$("#quit").addEventListener("click",()=>{if(S.ans.length)finish();else home()});
+$("#home").addEventListener("click",home);
+$("#again").addEventListener("click",()=>{cfg.mode="missed";cfg.secs=[...SECS];cfg.n=0;renderStart();start()});
+document.addEventListener("keydown",e=>{
+  if($("#quiz").hidden||!S||S.answered||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k="12345".indexOf(e.key);if(k<0)return;
+  const inp=document.querySelectorAll("#opts input")[k];if(inp){inp.checked=true;inp.focus();choose()}
+});
+renderStart();
+}
+</script>
+</body>
+</html>
